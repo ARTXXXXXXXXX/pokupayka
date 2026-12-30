@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ПОКУПАЙКА 2027</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: #eef2f8; color: #111; display: flex; justify-content: center; padding-bottom: 85px; }
+  .app { width: 100%; max-width: 440px; background: #f3f6fb; min-height: 100vh; }
+  .header { background: #005bff; color: #fff; padding: 16px 14px; border-radius: 0 0 20px 20px; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .bag { width: 32px; height: 32px; background: #fff; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo { font-size: 24px; font-weight: 900; letter-spacing: 0.5px; }
+  .sub { font-size: 12px; font-weight: 700; opacity: 0.95; margin-top: 2px; }
+  .note { font-size: 11px; font-style: italic; opacity: 0.85; }
+  .mom { background: rgba(255,255,255,0.2); border-radius: 12px; padding: 6px 9px; font-size: 11px; font-weight: 800; text-align: right; line-height: 1.2; }
+  .search { background: #fff; border-radius: 12px; padding: 4px 4px 4px 10px; display: flex; align-items: center; gap: 6px; }
+  .search input { border: none; outline: none; width: 100%; font-family: inherit; font-size: 14px; }
+  .search button { background: #005bff; color: #fff; border: none; border-radius: 9px; padding: 7px 12px; font-family: inherit; font-weight: 800; cursor: pointer; }
+  .cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px; }
+  .cat { background: #fff; border: 1.5px solid #dce4f0; border-radius: 10px; padding: 7px 3px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .cat.active { background: #005bff; color: #fff; border-color: #005bff; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 10px; }
+  .card { background: #fff; border-radius: 14px; padding: 10px; border: 1px solid #e4eaf3; display: flex; flex-direction: column; justify-content: space-between; }
+  .img { height: 100px; background: #f5f8fc; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 42px; margin-bottom: 6px; }
+  .note-txt { font-size: 11px; color: #6b7688; font-weight: 700; }
+  .price { font-size: 16px; font-weight: 900; margin: 3px 0; }
+  .tag { display: inline-block; background: #f91155; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; margin-bottom: 5px; }
+  .title { font-size: 13px; font-weight: 700; line-height: 1.25; margin-bottom: 8px; }
+  .btn { width: 100%; background: #005bff; color: #fff; border: none; border-radius: 9px; padding: 8px; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .btn.done { background: #10b981; }
+  .bar { position: fixed; bottom: 0; width: 100%; max-width: 440px; background: #fff; border-top: 1px solid #dfe6f0; padding: 10px 14px; }
+  .bar-txt { font-size: 12px; font-weight: 800; color: #10b981; margin-bottom: 4px; }
+  .track { width: 100%; height: 6px; background: #e5ebf5; border-radius: 6px; overflow: hidden; }
+  .fill { height: 100%; width: 0%; background: #10b981; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="brand"><div class="bag">🛍️</div><div class="logo">ПОКУПАЙКА</div></div>
+        <div class="sub">список покупок онлайн 2027</div>
+        <div class="note">(оформлено в стиле любимого Озона ✨)</div>
+      </div>
+      <div class="mom">👤 Для любимой<br>мамы ❤️</div>
+    </div>
+    <div class="search">
+      <span>🔍</span>
+      <input type="text" id="q" placeholder="Поиск по списку покупок..." oninput="draw()">
+      <button onclick="draw()">Найти</button>
+    </div>
+  </div>
+
+  <div class="cats" id="cats">
+    <button class="cat active" onclick="setCat('Все', this)">Все</button>
+    <button class="cat" onclick="setCat('Канцелярия', this)">Канцелярия</button>
+    <button class="cat" onclick="setCat('Еда', this)">Еда</button>
+    <button class="cat" onclick="setCat('Техника', this)">Техника</button>
+    <button class="cat" onclick="setCat('Асе', this)">Асе</button>
+    <button class="cat" onclick="setCat('Маме', this)">Маме</button>
+    <button class="cat" onclick="setCat('Папе', this)">Папе</button>
+    <button class="cat" onclick="setCat('Домой', this)">Домой</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="bar">
+    <div class="bar-txt" id="pTxt">Куплено: 0 из 7 (0%)</div>
+    <div class="track"><div class="fill" id="pFill"></div></div>
+  </div>
+</div>
+
+<script>
+  var list = [
+    { id: 1, cat: 'Канцелярия', title: 'Ручки и блокнот', price: '450 ₽', note: 'Нужно купить', icon: '🖊️', done: false },
+    { id: 2, cat: 'Еда', title: 'Вкусный чай и сладости', price: '800 ₽', note: 'К столу', icon: '🫖', done: false },
+    { id: 3, cat: 'Техника', title: 'Гаджет в комнату', price: '3 500 ₽', note: 'План 2027', icon: '🎧', done: false },
+    { id: 4, cat: 'Асе', title: 'Покупка для Аси', price: '1 500 ₽', note: 'Важно', icon: '🎁', done: false },
+    { id: 5, cat: 'Маме', title: 'Подарок маме', price: '2 500 ₽', note: 'Очень нужно', icon: '🧣', done: false },
+    { id: 6, cat: 'Папе', title: 'Вещь для папы', price: '2 000 ₽', note: 'План 2027', icon: '🧰', done: false },
+    { id: 7, cat: 'Домой', title: 'Вещь для уюта дома', price: '1 900 ₽', note: 'Для дома', icon: '🛋️', done: false }
+  ];
+  var curCat = 'Все';
+
+  function setCat(c, el) {
+    curCat = c;
+    document.querySelectorAll('.cat').forEach(function(b) { b.classList.remove('active'); });
+    el.classList.add('active');
+    draw();
+  }
+
+  function toggle(id) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) list[i].done = !list[i].done;
+    }
+    draw();
+  }
+
+  function draw() {
+    var val = document.getElementById('q').value.toLowerCase();
+    var g = document.getElementById('grid');
+    g.innerHTML = '';
+    var done = 0;
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (x.done) done++;
+      if ((curCat === 'Все' || x.cat === curCat) && x.title.toLowerCase().indexOf(val) !== -1) {
+        g.innerHTML += '<div class="card"><div><div class="img">' + x.icon + '</div><div class="note-txt">★ ' + x.note + '</div><div class="price">' + x.price + '</div><div class="tag">' + x.cat + '</div><div class="title">' + x.title + '</div></div><button class="btn ' + (x.done ? 'done' : '') + '" onclick="toggle(' + x.id + ')">' + (x.done ? 'Куплено ✓' : 'Выбрать ✓') + '</button></div>';
+      }
+    }
+    var pct = Math.round((done / list.length) * 100);
+    document.getElementById('pTxt').textContent = 'Куплено: ' + done + ' из ' + list.length + ' (' + pct + '%)';
+    document.getElementById('pFill').style.width = pct + '%';
+  }
+  draw();
+</script>
+</body>
+</html>
